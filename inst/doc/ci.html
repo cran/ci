@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="Vilmantas Gegzna" />
+
+<meta name="date" content="2025-10-19" />
+
+<title>Introduction to ci: Confidence Intervals for Education</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Introduction to <code>ci</code>: Confidence
+Intervals for Education</h1>
+<h4 class="author">Vilmantas Gegzna</h4>
+<h4 class="date">2025-10-19</h4>
+
+
+<div id="TOC">
+<ul>
+<li><a href="#abbreviations" id="toc-abbreviations">Abbreviations</a></li>
+<li><a href="#about-the-package" id="toc-about-the-package">About the
+Package</a>
+<ul>
+<li><a href="#functions-in-this-package" id="toc-functions-in-this-package">Functions in This Package</a></li>
+<li><a href="#quick-reference" id="toc-quick-reference">Quick
+Reference</a></li>
+<li><a href="#getting-help" id="toc-getting-help">Getting Help</a></li>
+</ul></li>
+<li><a href="#the-basics-of-confidence-intervals" id="toc-the-basics-of-confidence-intervals">The Basics of Confidence
+Intervals</a>
+<ul>
+<li><a href="#what-is-a-confidence-interval" id="toc-what-is-a-confidence-interval">What is a Confidence
+Interval?</a></li>
+<li><a href="#key-concepts" id="toc-key-concepts">Key Concepts</a></li>
+<li><a href="#what-affects-confidence-interval-width" id="toc-what-affects-confidence-interval-width">What Affects Confidence
+Interval Width?</a></li>
+<li><a href="#terms-you-should-know" id="toc-terms-you-should-know">Terms You Should Know</a></li>
+<li><a href="#common-mistakes-to-avoid" id="toc-common-mistakes-to-avoid">Common Mistakes to Avoid</a></li>
+<li><a href="#practical-tips" id="toc-practical-tips">Practical
+Tips</a></li>
+</ul></li>
+<li><a href="#ci-of-proportion" id="toc-ci-of-proportion">CI of
+Proportion</a>
+<ul>
+<li><a href="#binomial-proportions-two-categories" id="toc-binomial-proportions-two-categories">Binomial Proportions: Two
+Categories</a>
+<ul>
+<li><a href="#effect-of-sample-size" id="toc-effect-of-sample-size">Effect of Sample Size</a></li>
+<li><a href="#effect-of-confidence-levels" id="toc-effect-of-confidence-levels">Effect of Confidence
+Levels</a></li>
+</ul></li>
+<li><a href="#multinomial-proportions-several-categories" id="toc-multinomial-proportions-several-categories">Multinomial
+Proportions: Several Categories</a></li>
+</ul></li>
+<li><a href="#ci-of-mean-average" id="toc-ci-of-mean-average">CI of Mean
+(Average)</a>
+<ul>
+<li><a href="#mean-ci-from-data" id="toc-mean-ci-from-data">Mean CI:
+From Data</a>
+<ul>
+<li><a href="#overall-mean-no-groups" id="toc-overall-mean-no-groups">Overall Mean (No Groups)</a></li>
+<li><a href="#comparing-groups" id="toc-comparing-groups">Comparing
+Groups</a></li>
+</ul></li>
+<li><a href="#mean-ci-from-summary-statistics" id="toc-mean-ci-from-summary-statistics">Mean CI: From Summary
+Statistics</a>
+<ul>
+<li><a href="#single-group" id="toc-single-group">Single Group</a></li>
+<li><a href="#comparing-multiple-groups" id="toc-comparing-multiple-groups">Comparing Multiple Groups</a></li>
+<li><a href="#exploring-sample-size-effects" id="toc-exploring-sample-size-effects">Exploring Sample Size
+Effects</a></li>
+</ul></li>
+</ul></li>
+<li><a href="#bootstrap-confidence-intervals" id="toc-bootstrap-confidence-intervals">Bootstrap Confidence
+Intervals</a>
+<ul>
+<li><a href="#ci-for-single-variable-statistics" id="toc-ci-for-single-variable-statistics">CI for Single-Variable
+Statistics</a></li>
+<li><a href="#cis-for-variable-pair-statistics" id="toc-cis-for-variable-pair-statistics">CIs for Variable-Pair
+Statistics</a></li>
+<li><a href="#bootstrap-methods-when-to-use-which" id="toc-bootstrap-methods-when-to-use-which">Bootstrap Methods: When to
+Use Which</a></li>
+</ul></li>
+<li><a href="#learning-exercises" id="toc-learning-exercises">Learning
+Exercises</a>
+<ul>
+<li><a href="#exercise-1-understanding-confidence-levels" id="toc-exercise-1-understanding-confidence-levels">Exercise 1:
+Understanding Confidence Levels</a></li>
+<li><a href="#exercise-2-sample-size-effect" id="toc-exercise-2-sample-size-effect">Exercise 2: Sample Size
+Effect</a></li>
+<li><a href="#exercise-3-overlapping-vs-non-overlapping-intervals" id="toc-exercise-3-overlapping-vs-non-overlapping-intervals">Exercise 3:
+Overlapping vs Non-overlapping Intervals</a></li>
+<li><a href="#exercise-4-number-of-bootstrap-resamples" id="toc-exercise-4-number-of-bootstrap-resamples">Exercise 4: Number of
+Bootstrap Resamples</a></li>
+</ul></li>
+</ul>
+</div>
+
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="fu">library</span>(ci)</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span></code></pre></div>
+<div id="abbreviations" class="section level1 unnumbered">
+<h1 class="unnumbered">Abbreviations</h1>
+<ul>
+<li>CI – Confidence Interval</li>
+<li>M – Mean</li>
+<li>SD – Standard Deviation</li>
+<li>n – Sample Size</li>
+<li>Prop – Proportion</li>
+<li>IQR – Interquartile Range</li>
+<li>BCa – Bias-Corrected and Accelerated (a bootstrap CI method)</li>
+</ul>
+</div>
+<div id="about-the-package" class="section level1">
+<h1>About the Package</h1>
+<p>Package <code>ci</code> (v0.0.1) is an educational package providing
+intuitive functions for calculating confidence intervals (CI) for
+various statistical parameters. Designed primarily for teaching and
+learning about statistical inference (particularly confidence
+intervals), the package offers user-friendly wrappers around established
+methods for:</p>
+<ul>
+<li><strong>Proportions</strong> (binary and multinomial)</li>
+<li><strong>Means</strong> (from data or descriptive statistics)</li>
+<li><strong>Bootstrap-based intervals</strong> (for any statistic)</li>
+</ul>
+<p>All functions integrate seamlessly with Tidyverse workflows, making
+them ideal for classroom demonstrations and student exercises.</p>
+<p>This vignette will introduce you to the concept of CIs and show you
+how to use the <code>ci</code> package to calculate and visualize
+them.</p>
+<div id="functions-in-this-package" class="section level2">
+<h2>Functions in This Package</h2>
+<table>
+<colgroup>
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+<col width="25%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Function</th>
+<th>Purpose</th>
+<th>Input Data</th>
+<th>Output Data</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ci_binom()</code></td>
+<td>Proportion CI</td>
+<td>Summary statistics (frequencies)</td>
+<td>Data frame</td>
+</tr>
+<tr class="even">
+<td><code>ci_multinom()</code></td>
+<td>Proportion CI</td>
+<td>Summary statistics (frequencies)</td>
+<td>Data frame</td>
+</tr>
+<tr class="odd">
+<td><code>ci_mean_t()</code></td>
+<td>Mean CI</td>
+<td>Data frame</td>
+<td>Data frame</td>
+</tr>
+<tr class="even">
+<td><code>ci_mean_t_stat()</code></td>
+<td>Mean CI</td>
+<td>Summary statistics (M, SD, n)</td>
+<td>Data frame</td>
+</tr>
+<tr class="odd">
+<td><code>ci_boot()</code></td>
+<td>Any statistic CI</td>
+<td>Data frame</td>
+<td>Data frame</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="quick-reference" class="section level2">
+<h2>Quick Reference</h2>
+<p>The most common use case examples:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># Binomial CI: two categories (e.g., mutant/wild-type)</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="fu">ci_binom</span>(<span class="at">x =</span> <span class="dv">54</span>, <span class="at">n =</span> <span class="dv">80</span>)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a></span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a><span class="co"># Multinomial CI: 3+ categories (e.g., blood types)</span></span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a><span class="fu">ci_multinom</span>(<span class="fu">c</span>(<span class="st">&quot;A&quot;</span> <span class="ot">=</span> <span class="dv">20</span>, <span class="st">&quot;B&quot;</span> <span class="ot">=</span> <span class="dv">35</span>, <span class="st">&quot;AB&quot;</span> <span class="ot">=</span> <span class="dv">25</span>, <span class="st">&quot;O&quot;</span> <span class="ot">=</span> <span class="dv">15</span>))</span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co"># Mean CI based on data: average with groups</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>data <span class="sc">|&gt;</span></span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a>  <span class="fu">group_by</span>(group_var) <span class="sc">|&gt;</span></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a>  <span class="fu">ci_mean_t</span>(numeric_var)</span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a><span class="co"># Mean CI based on summary statistics (mean, SD, n): e.g., literature values</span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a><span class="fu">ci_mean_t_stat</span>(<span class="at">mean_ =</span> <span class="dv">75</span>, <span class="at">sd_ =</span> <span class="dv">10</span>, <span class="at">n =</span> <span class="dv">25</span>)</span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a></span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a><span class="co"># Any statistic (median, correlation, etc.)</span></span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a>data <span class="sc">|&gt;</span> <span class="fu">ci_boot</span>(var1, var2, <span class="at">FUN =</span> cor, <span class="at">R =</span> <span class="dv">1000</span>)</span></code></pre></div>
+</div>
+<div id="getting-help" class="section level2">
+<h2>Getting Help</h2>
+<ul>
+<li>Report bugs: <a href="https://github.com/GegznaV/ci/issues" class="uri">https://github.com/GegznaV/ci/issues</a></li>
+<li>Package documentation: <code>?ci</code> or
+<code>help(package = &quot;ci&quot;)</code></li>
+<li>Function help: <code>?ci::ci_mean_t</code>,
+<code>?ci::ci_binom</code>, etc.</li>
+<li>For more statistical background, consult introductory statistics
+textbooks</li>
+</ul>
+</div>
+</div>
+<div id="the-basics-of-confidence-intervals" class="section level1">
+<h1>The Basics of Confidence Intervals</h1>
+<div id="what-is-a-confidence-interval" class="section level2">
+<h2>What is a Confidence Interval?</h2>
+<p><strong>Confidence interval</strong> (<strong>CI</strong>) is a
+fundamental concept in statistics, providing a range of values that
+likely contain the true population parameter. They help quantify the
+uncertainty associated with sample estimates.</p>
+<p>Imagine you want to know the average height of all students in your
+university. You can’t measure everyone, so you measure 100 students and
+find their average height is 170 cm. But would a different group of 100
+students give exactly the same average? Probably not.</p>
+<p>A <strong>confidence interval</strong> gives you a range of plausible
+values for the true population average. Instead of saying “the average
+is 170 cm,” you might say “I’m 95% confident the true average is between
+168 cm and 172 cm.”</p>
+</div>
+<div id="key-concepts" class="section level2">
+<h2>Key Concepts</h2>
+<p><strong>Population vs Sample:</strong></p>
+<ul>
+<li><strong>Population</strong>: Everyone or everything you want to know
+about (all organisms in a species, all cells in a tissue)</li>
+<li><strong>Sample</strong>: The group you actually study (your 100
+organisms, your cultured cells)</li>
+</ul>
+<p><strong>Parameter vs Statistic:</strong></p>
+<ul>
+<li><strong>Parameter</strong>: The true value in the population
+(unknown)</li>
+<li><strong>Statistic</strong>: What you calculate from your sample
+(known)</li>
+</ul>
+<p><strong>Confidence Level:</strong></p>
+<ul>
+<li><strong>95% confidence</strong>: If you repeated your study 100
+times, about 95 of your confidence intervals would contain the true
+population value.</li>
+<li>Common levels: 90%, 95%, 99%</li>
+<li>Higher confidence = wider intervals</li>
+</ul>
+<p><strong>Key Point</strong>: The interval either contains the true
+value or it doesn’t. The “95%” refers to how often the method works, not
+the probability for any single interval.</p>
+</div>
+<div id="what-affects-confidence-interval-width" class="section level2">
+<h2>What Affects Confidence Interval Width?</h2>
+<ol style="list-style-type: decimal">
+<li><strong>Sample size</strong>: Larger samples → narrower intervals
+(more precise)</li>
+<li><strong>Confidence level</strong>: Higher confidence → wider
+intervals</li>
+<li><strong>Data variability</strong>: More spread in data → wider
+intervals</li>
+</ol>
+</div>
+<div id="terms-you-should-know" class="section level2">
+<h2>Terms You Should Know</h2>
+<ul>
+<li><strong>CI</strong>: Confidence Interval</li>
+<li><strong>Proportion</strong>: Fraction with a certain characteristic
+(e.g., 60% of cells express a marker)</li>
+<li><strong>Binary</strong>: Two categories (yes/no,
+mutant/wild-type)</li>
+<li><strong>Multinomial</strong>: Three or more categories (blood types
+A/B/AB/O)</li>
+<li><strong>Bootstrap</strong>: A computer method that resamples your
+data to estimate uncertainty</li>
+</ul>
+</div>
+<div id="common-mistakes-to-avoid" class="section level2">
+<h2>Common Mistakes to Avoid</h2>
+<p>❌ <strong>Wrong</strong>: “95% probability the true value is in this
+interval”<br />
+✅ <strong>Right</strong>: “We’re 95% <em>confident</em> the true value
+is in this interval”</p>
+<p>❌ <strong>Wrong</strong>: Making intervals narrower by changing
+confidence level<br />
+✅ <strong>Right</strong>: Choose confidence level before calculating
+(usually 95%)</p>
+</div>
+<div id="practical-tips" class="section level2">
+<h2>Practical Tips</h2>
+<p><strong>Choosing Confidence Level:</strong></p>
+<ul>
+<li><strong>95%</strong> is standard in most fields</li>
+<li><strong>99%</strong> for critical decisions (clinical trials, safety
+studies)</li>
+<li><strong>90%</strong> sometimes used for preliminary or exploratory
+studies</li>
+<li><strong>Choose before</strong> calculating, not after!</li>
+</ul>
+<p><strong>Interpreting Results:</strong></p>
+<ul>
+<li><strong>Overlapping intervals</strong>: Difference might not be
+meaningful</li>
+<li><strong>Non-overlapping intervals</strong>: Likely meaningful
+difference</li>
+<li><strong>Width matters</strong>: Narrow intervals are more
+informative</li>
+<li><strong>Context matters</strong>: Statistical difference is not the
+same as practical/biological importance</li>
+</ul>
+<p><strong>Sample Size Planning:</strong></p>
+<ul>
+<li>Larger samples give more precise estimates</li>
+<li>But there are diminishing returns</li>
+<li>Consider cost vs precision tradeoffs</li>
+</ul>
+</div>
+</div>
+<div id="ci-of-proportion" class="section level1">
+<h1>CI of Proportion</h1>
+<div id="binomial-proportions-two-categories" class="section level2">
+<h2>Binomial Proportions: Two Categories</h2>
+<p>Binomial proportion CI measures the uncertainty around a proportion
+in binary outcomes (i.e., two categories like mutant/wild-type,
+diseased/healthy, success/failure, yes/no).</p>
+<p>To calculate confidence intervals in this case:</p>
+<ol style="list-style-type: decimal">
+<li>Create a frequency table of values.</li>
+<li>Use frequency of value of interest as <code>x</code> and total
+<code>n</code> as input to <code>ci_binom()</code>.</li>
+</ol>
+<p><strong>Scenario</strong>: You investigate 80 <em>Drosophila</em>
+specimens (<code>n = 80</code>) and 54 have no mutation
+(<code>x = 54</code>).</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># 54 out of 80 Drosophila are mutation-free</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="fu">ci_binom</span>(<span class="at">x =</span> <span class="dv">54</span>, <span class="at">n =</span> <span class="dv">80</span>)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a><span class="co">#&gt; # A tibble: 1 × 5</span></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co">#&gt;     est lwr.ci upr.ci     x     n</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a><span class="co">#&gt;   &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt; &lt;int&gt; &lt;int&gt;</span></span>
+<span id="cb3-6"><a href="#cb3-6" tabindex="-1"></a><span class="co">#&gt; 1 0.675  0.566  0.768    54    80</span></span></code></pre></div>
+<p><strong>Interpretation</strong>: We are 95% confident that between
+56.6% and 76.8% of the population are mutation-free.</p>
+<div id="effect-of-sample-size" class="section level3">
+<h3>Effect of Sample Size</h3>
+<p>Let’s simulate results with same proportion (67.5%) but different
+sample sizes:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a>ci_n1 <span class="ot">&lt;-</span> <span class="fu">ci_binom</span>(<span class="at">x =</span> <span class="dv">54</span>, <span class="at">n =</span> <span class="dv">80</span>) <span class="co"># Small sample</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>ci_n2 <span class="ot">&lt;-</span> <span class="fu">ci_binom</span>(<span class="at">x =</span> <span class="dv">135</span>, <span class="at">n =</span> <span class="dv">200</span>) <span class="co"># Larger sample</span></span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a>ci_n3 <span class="ot">&lt;-</span> <span class="fu">ci_binom</span>(<span class="at">x =</span> <span class="dv">675</span>, <span class="at">n =</span> <span class="dv">1000</span>) <span class="co"># Even larger sample</span></span></code></pre></div>
+<p>Now let’s merge all the results and calculate difference between
+upper and lower CI bounds:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="fu">bind_rows</span>(ci_n1, ci_n2, ci_n3) <span class="sc">|&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">diff_upr_lwr =</span> <span class="fu">round</span>(upr.ci <span class="sc">-</span> lwr.ci, <span class="at">digits =</span> <span class="dv">3</span>))</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 × 6</span></span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a><span class="co">#&gt;     est lwr.ci upr.ci     x     n diff_upr_lwr</span></span>
+<span id="cb5-5"><a href="#cb5-5" tabindex="-1"></a><span class="co">#&gt;   &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt; &lt;int&gt; &lt;int&gt;        &lt;dbl&gt;</span></span>
+<span id="cb5-6"><a href="#cb5-6" tabindex="-1"></a><span class="co">#&gt; 1 0.675  0.566  0.768    54    80        0.201</span></span>
+<span id="cb5-7"><a href="#cb5-7" tabindex="-1"></a><span class="co">#&gt; 2 0.675  0.607  0.736   135   200        0.129</span></span>
+<span id="cb5-8"><a href="#cb5-8" tabindex="-1"></a><span class="co">#&gt; 3 0.675  0.645  0.703   675  1000        0.058</span></span></code></pre></div>
+<p>💡 <strong>Notice</strong>: Larger samples give narrower (more
+precise) intervals. This is true not only for proportions but also for
+means and other statistics.</p>
+</div>
+<div id="effect-of-confidence-levels" class="section level3">
+<h3>Effect of Confidence Levels</h3>
+<p>Let’s see how confidence level affects interval width:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>ci_q1 <span class="ot">&lt;-</span> <span class="fu">ci_binom</span>(<span class="at">x =</span> <span class="dv">54</span>, <span class="at">n =</span> <span class="dv">80</span>, <span class="at">conf.level =</span> <span class="fl">0.90</span>) <span class="co"># Less confident, narrower</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>ci_q2 <span class="ot">&lt;-</span> <span class="fu">ci_binom</span>(<span class="at">x =</span> <span class="dv">54</span>, <span class="at">n =</span> <span class="dv">80</span>, <span class="at">conf.level =</span> <span class="fl">0.95</span>) <span class="co"># Standard</span></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>ci_q3 <span class="ot">&lt;-</span> <span class="fu">ci_binom</span>(<span class="at">x =</span> <span class="dv">54</span>, <span class="at">n =</span> <span class="dv">80</span>, <span class="at">conf.level =</span> <span class="fl">0.99</span>) <span class="co"># More confident, wider</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="fu">bind_rows</span>(ci_q1, ci_q2, ci_q3) <span class="sc">|&gt;</span></span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">diff_upr_lwr =</span> <span class="fu">round</span>(upr.ci <span class="sc">-</span> lwr.ci, <span class="at">digits =</span> <span class="dv">3</span>))</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 × 6</span></span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="co">#&gt;     est lwr.ci upr.ci     x     n diff_upr_lwr</span></span>
+<span id="cb7-5"><a href="#cb7-5" tabindex="-1"></a><span class="co">#&gt;   &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt; &lt;int&gt; &lt;int&gt;        &lt;dbl&gt;</span></span>
+<span id="cb7-6"><a href="#cb7-6" tabindex="-1"></a><span class="co">#&gt; 1 0.675  0.584  0.754    54    80        0.17 </span></span>
+<span id="cb7-7"><a href="#cb7-7" tabindex="-1"></a><span class="co">#&gt; 2 0.675  0.566  0.768    54    80        0.201</span></span>
+<span id="cb7-8"><a href="#cb7-8" tabindex="-1"></a><span class="co">#&gt; 3 0.675  0.531  0.792    54    80        0.261</span></span></code></pre></div>
+<p>💡 <strong>Notice</strong>: Higher confidence levels give wider
+intervals.</p>
+<p>⚠️ This is just an educational example. Always choose the confidence
+level based on your study design before calculating CIs.</p>
+</div>
+</div>
+<div id="multinomial-proportions-several-categories" class="section level2">
+<h2>Multinomial Proportions: Several Categories</h2>
+<p>Multinomial proportion CI measures uncertainty around proportions in
+categorical outcomes with 3 or more categories (e.g., A/B/AB/O blood
+types, eye colors, genotypes).</p>
+<p>In this case:</p>
+<ol style="list-style-type: decimal">
+<li>Create a frequency table of values.</li>
+<li>Use frequencies as input to <code>ci_multinom()</code>.</li>
+</ol>
+<p><strong>Scenario</strong>: Blood type distribution in patients with a
+certain medical condition.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="co"># Blood type distribution</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>blood_types <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;A&quot;</span> <span class="ot">=</span> <span class="dv">20</span>, <span class="st">&quot;B&quot;</span> <span class="ot">=</span> <span class="dv">35</span>, <span class="st">&quot;AB&quot;</span> <span class="ot">=</span> <span class="dv">25</span>, <span class="st">&quot;O&quot;</span> <span class="ot">=</span> <span class="dv">15</span>)</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="fu">ci_multinom</span>(blood_types)</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co">#&gt; # A tibble: 4 × 6</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a><span class="co">#&gt;   group   est lwr.ci upr.ci     x     n</span></span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a><span class="co">#&gt;   &lt;fct&gt; &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt; &lt;int&gt; &lt;int&gt;</span></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co">#&gt; 1 A     0.211 0.126   0.331    20    95</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="co">#&gt; 2 B     0.368 0.257   0.497    35    95</span></span>
+<span id="cb8-9"><a href="#cb8-9" tabindex="-1"></a><span class="co">#&gt; 3 AB    0.263 0.167   0.388    25    95</span></span>
+<span id="cb8-10"><a href="#cb8-10" tabindex="-1"></a><span class="co">#&gt; 4 O     0.158 0.0860  0.272    15    95</span></span></code></pre></div>
+<p><strong>Scenario</strong>: You survey lab members about their
+preferred method of commuting to the university.</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="co"># Transportation preferences</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="fu">c</span>(<span class="st">&quot;Car&quot;</span> <span class="ot">=</span> <span class="dv">20</span>, <span class="st">&quot;Bus&quot;</span> <span class="ot">=</span> <span class="dv">45</span>, <span class="st">&quot;Bike&quot;</span> <span class="ot">=</span> <span class="dv">15</span>, <span class="st">&quot;Walk&quot;</span> <span class="ot">=</span> <span class="dv">20</span>) <span class="sc">|&gt;</span></span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>  <span class="fu">ci_multinom</span>(<span class="at">method =</span> <span class="st">&quot;goodman&quot;</span>)</span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co">#&gt; # A tibble: 4 × 6</span></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a><span class="co">#&gt;   group   est lwr.ci upr.ci     x     n</span></span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a><span class="co">#&gt;   &lt;fct&gt; &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt; &lt;int&gt; &lt;int&gt;</span></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="co">#&gt; 1 Car    0.2  0.119   0.316    20   100</span></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="co">#&gt; 2 Bus    0.45 0.332   0.574    45   100</span></span>
+<span id="cb9-9"><a href="#cb9-9" tabindex="-1"></a><span class="co">#&gt; 3 Bike   0.15 0.0816  0.259    15   100</span></span>
+<span id="cb9-10"><a href="#cb9-10" tabindex="-1"></a><span class="co">#&gt; 4 Walk   0.2  0.119   0.316    20   100</span></span></code></pre></div>
+<p><strong>Interpretation</strong>: We’re 95% confident that the true
+proportion of people who prefer taking the bus is between 32.7% and
+57.7%.</p>
+<p>In this case, simultaneous CIs are calculated. This means that CIs
+are calculated for each category at once, ensuring that the overall
+confidence level (e.g., 95%) is maintained across all categories.</p>
+</div>
+</div>
+<div id="ci-of-mean-average" class="section level1">
+<h1>CI of Mean (Average)</h1>
+<div id="mean-ci-from-data" class="section level2">
+<h2>Mean CI: From Data</h2>
+<p>To calculate confidence intervals for means directly from data
+frames, use <code class="sourceCode r"><span class="fu">ci_mean_t</span>()</code>.</p>
+<div id="overall-mean-no-groups" class="section level3">
+<h3>Overall Mean (No Groups)</h3>
+<p><strong>Scenario</strong>: You are investigating crop yield.</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="co"># Using built-in dataset as example</span></span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="fu">data</span>(npk, <span class="at">package =</span> <span class="st">&quot;datasets&quot;</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="fu">head</span>(npk, <span class="at">n =</span> <span class="dv">3</span>)</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="co">#&gt;   block N P K yield</span></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a><span class="co">#&gt; 1     1 0 1 1  49.5</span></span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a><span class="co">#&gt; 2     1 1 1 0  62.8</span></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co">#&gt; 3     1 0 0 0  46.8</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="co"># Average crop yield (overall)</span></span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>npk <span class="sc">|&gt;</span></span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>  <span class="fu">ci_mean_t</span>(yield)</span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="co">#&gt; # A tibble: 1 × 3</span></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="co">#&gt;    mean lwr.ci upr.ci</span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="co">#&gt;   &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;</span></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="co">#&gt; 1  54.9   52.3   57.5</span></span></code></pre></div>
+<p><strong>Interpretation</strong>: We’re 95% confident the true average
+yield is between 51.9 and 56.9.</p>
+</div>
+<div id="comparing-groups" class="section level3">
+<h3>Comparing Groups</h3>
+<p><strong>Scenario</strong>: You are investigating crop yield in
+different conditions (with/without fertilizers).</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="co"># Compare yields with and without nitrogen fertilizer</span></span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>npk <span class="sc">|&gt;</span></span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a>  <span class="fu">group_by</span>(N) <span class="sc">|&gt;</span></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a>  <span class="fu">ci_mean_t</span>(yield)</span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 × 4</span></span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="co">#&gt;   N      mean lwr.ci upr.ci</span></span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="co">#&gt;   &lt;fct&gt; &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;</span></span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a><span class="co">#&gt; 1 0      52.1   48.6   55.5</span></span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a><span class="co">#&gt; 2 1      57.7   54.0   61.4</span></span></code></pre></div>
+<p>Look at the confidence intervals: if they don’t overlap, it suggests
+a potential difference between groups.</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a><span class="co"># Multiple grouping factors</span></span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>npk <span class="sc">|&gt;</span></span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>  <span class="fu">group_by</span>(N, P, K) <span class="sc">|&gt;</span></span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>  <span class="fu">ci_mean_t</span>(yield)</span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a><span class="co">#&gt; # A tibble: 8 × 6</span></span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a><span class="co">#&gt;   N     P     K      mean lwr.ci upr.ci</span></span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a><span class="co">#&gt;   &lt;fct&gt; &lt;fct&gt; &lt;fct&gt; &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;</span></span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a><span class="co">#&gt; 1 0     1     1      50.5   44.6   56.4</span></span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a><span class="co">#&gt; 2 1     1     0      57.9   44.3   71.5</span></span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a><span class="co">#&gt; 3 0     0     0      51.4   40.0   62.9</span></span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a><span class="co">#&gt; 4 1     0     1      54.7   44.2   65.1</span></span>
+<span id="cb13-12"><a href="#cb13-12" tabindex="-1"></a><span class="co">#&gt; 5 1     0     0      63.8   51.1   76.4</span></span>
+<span id="cb13-13"><a href="#cb13-13" tabindex="-1"></a><span class="co">#&gt; 6 1     1     1      54.4   41.9   66.8</span></span>
+<span id="cb13-14"><a href="#cb13-14" tabindex="-1"></a><span class="co">#&gt; 7 0     0     1      52     38.0   66.0</span></span>
+<span id="cb13-15"><a href="#cb13-15" tabindex="-1"></a><span class="co">#&gt; 8 0     1     0      54.3   31.0   77.7</span></span></code></pre></div>
+<p><br></p>
+<p><strong>Scenario:</strong> Iris flower measurements.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="fu">data</span>(iris, <span class="at">package =</span> <span class="st">&quot;datasets&quot;</span>)</span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="fu">head</span>(iris, <span class="at">n =</span> <span class="dv">3</span>)</span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a><span class="co">#&gt;   Sepal.Length Sepal.Width Petal.Length Petal.Width Species</span></span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a><span class="co">#&gt; 1          5.1         3.5          1.4         0.2  setosa</span></span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a><span class="co">#&gt; 2          4.9         3.0          1.4         0.2  setosa</span></span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a><span class="co">#&gt; 3          4.7         3.2          1.3         0.2  setosa</span></span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="co"># Petal length by flower species</span></span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a>iris <span class="sc">|&gt;</span></span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>  <span class="fu">group_by</span>(Species) <span class="sc">|&gt;</span></span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>  <span class="fu">ci_mean_t</span>(Petal.Length)</span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 × 4</span></span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a><span class="co">#&gt;   Species     mean lwr.ci upr.ci</span></span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a><span class="co">#&gt;   &lt;fct&gt;      &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;</span></span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a><span class="co">#&gt; 1 setosa      1.46   1.41   1.51</span></span>
+<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a><span class="co">#&gt; 2 versicolor  4.26   4.13   4.39</span></span>
+<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a><span class="co">#&gt; 3 virginica   5.55   5.40   5.71</span></span></code></pre></div>
+<p><strong>Interpretation</strong>: The results suggest that the three
+species have clearly different petal lengths (no overlapping
+intervals).</p>
+</div>
+</div>
+<div id="mean-ci-from-summary-statistics" class="section level2">
+<h2>Mean CI: From Summary Statistics</h2>
+<p>When you only have descriptive statistics (from literature, reports,
+etc.), you may use them directly.</p>
+<div id="single-group" class="section level3">
+<h3>Single Group</h3>
+<p><strong>Scenario</strong>: You read a study that reports “mean = 75,
+SD = 10, n = 25” but doesn’t give confidence intervals.</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="co"># Calculate CI from reported statistics</span></span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a><span class="fu">ci_mean_t_stat</span>(<span class="at">mean_ =</span> <span class="dv">75</span>, <span class="at">sd_ =</span> <span class="dv">10</span>, <span class="at">n =</span> <span class="dv">25</span>)</span>
+<span id="cb16-3"><a href="#cb16-3" tabindex="-1"></a><span class="co">#&gt; # A tibble: 1 × 6</span></span>
+<span id="cb16-4"><a href="#cb16-4" tabindex="-1"></a><span class="co">#&gt;   group  mean lwr.ci upr.ci    sd     n</span></span>
+<span id="cb16-5"><a href="#cb16-5" tabindex="-1"></a><span class="co">#&gt;   &lt;fct&gt; &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;</span></span>
+<span id="cb16-6"><a href="#cb16-6" tabindex="-1"></a><span class="co">#&gt; 1 &quot;&quot;       75   70.9   79.1    10    25</span></span></code></pre></div>
+</div>
+<div id="comparing-multiple-groups" class="section level3">
+<h3>Comparing Multiple Groups</h3>
+<p><strong>Scenario:</strong> You compare 3 studies.</p>
+<p>You may enter data as vectors:</p>
+<div class="sourceCode" id="cb17"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" tabindex="-1"></a><span class="co"># Three enzyme activity measurements</span></span>
+<span id="cb17-2"><a href="#cb17-2" tabindex="-1"></a>mean_val <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">78</span>, <span class="dv">82</span>, <span class="dv">75</span>)</span>
+<span id="cb17-3"><a href="#cb17-3" tabindex="-1"></a>std_dev  <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">8</span>,   <span class="dv">7</span>,  <span class="dv">9</span>)</span>
+<span id="cb17-4"><a href="#cb17-4" tabindex="-1"></a>n        <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="dv">30</span>, <span class="dv">28</span>, <span class="dv">32</span>)</span>
+<span id="cb17-5"><a href="#cb17-5" tabindex="-1"></a>group <span class="ot">&lt;-</span> <span class="fu">c</span>(<span class="st">&quot;Enzyme A&quot;</span>, <span class="st">&quot;Enzyme B&quot;</span>, <span class="st">&quot;Enzyme C&quot;</span>)</span>
+<span id="cb17-6"><a href="#cb17-6" tabindex="-1"></a></span>
+<span id="cb17-7"><a href="#cb17-7" tabindex="-1"></a><span class="fu">ci_mean_t_stat</span>(mean_val, std_dev, n, group)</span>
+<span id="cb17-8"><a href="#cb17-8" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 × 6</span></span>
+<span id="cb17-9"><a href="#cb17-9" tabindex="-1"></a><span class="co">#&gt;   group     mean lwr.ci upr.ci    sd     n</span></span>
+<span id="cb17-10"><a href="#cb17-10" tabindex="-1"></a><span class="co">#&gt;   &lt;fct&gt;    &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;</span></span>
+<span id="cb17-11"><a href="#cb17-11" tabindex="-1"></a><span class="co">#&gt; 1 Enzyme A    78   75.0   81.0     8    30</span></span>
+<span id="cb17-12"><a href="#cb17-12" tabindex="-1"></a><span class="co">#&gt; 2 Enzyme B    82   79.3   84.7     7    28</span></span>
+<span id="cb17-13"><a href="#cb17-13" tabindex="-1"></a><span class="co">#&gt; 3 Enzyme C    75   71.8   78.2     9    32</span></span></code></pre></div>
+<p>You may enter data as a data frame too. Then use either
+<code>$</code> or <code class="sourceCode r"><span class="fu">with</span>()</code> based
+syntax:</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a><span class="co"># Three different treatment conditions from literature</span></span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>treatments <span class="ot">&lt;-</span></span>
+<span id="cb18-3"><a href="#cb18-3" tabindex="-1"></a>  <span class="fu">tibble</span>(</span>
+<span id="cb18-4"><a href="#cb18-4" tabindex="-1"></a>    <span class="at">treatment =</span> <span class="fu">c</span>(<span class="st">&quot;Control&quot;</span>, <span class="st">&quot;Low dose&quot;</span>, <span class="st">&quot;High dose&quot;</span>),</span>
+<span id="cb18-5"><a href="#cb18-5" tabindex="-1"></a>    <span class="at">mean_response =</span> <span class="fu">c</span>(<span class="dv">78</span>, <span class="dv">82</span>, <span class="dv">75</span>),</span>
+<span id="cb18-6"><a href="#cb18-6" tabindex="-1"></a>    <span class="at">sd =</span> <span class="fu">c</span>(<span class="dv">8</span>, <span class="dv">7</span>, <span class="dv">9</span>),</span>
+<span id="cb18-7"><a href="#cb18-7" tabindex="-1"></a>    <span class="at">n =</span> <span class="fu">c</span>(<span class="dv">30</span>, <span class="dv">28</span>, <span class="dv">32</span>)</span>
+<span id="cb18-8"><a href="#cb18-8" tabindex="-1"></a>  )</span>
+<span id="cb18-9"><a href="#cb18-9" tabindex="-1"></a></span>
+<span id="cb18-10"><a href="#cb18-10" tabindex="-1"></a>treatments <span class="sc">|&gt;</span></span>
+<span id="cb18-11"><a href="#cb18-11" tabindex="-1"></a>  <span class="fu">with</span>(<span class="fu">ci_mean_t_stat</span>(mean_response, sd, n, treatment))</span>
+<span id="cb18-12"><a href="#cb18-12" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 × 6</span></span>
+<span id="cb18-13"><a href="#cb18-13" tabindex="-1"></a><span class="co">#&gt;   group      mean lwr.ci upr.ci    sd     n</span></span>
+<span id="cb18-14"><a href="#cb18-14" tabindex="-1"></a><span class="co">#&gt;   &lt;fct&gt;     &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;</span></span>
+<span id="cb18-15"><a href="#cb18-15" tabindex="-1"></a><span class="co">#&gt; 1 Control      78   75.0   81.0     8    30</span></span>
+<span id="cb18-16"><a href="#cb18-16" tabindex="-1"></a><span class="co">#&gt; 2 Low dose     82   79.3   84.7     7    28</span></span>
+<span id="cb18-17"><a href="#cb18-17" tabindex="-1"></a><span class="co">#&gt; 3 High dose    75   71.8   78.2     9    32</span></span></code></pre></div>
+</div>
+<div id="exploring-sample-size-effects" class="section level3">
+<h3>Exploring Sample Size Effects</h3>
+<div class="sourceCode" id="cb19"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" tabindex="-1"></a><span class="co"># Same mean and SD but four different sample sizes</span></span>
+<span id="cb19-2"><a href="#cb19-2" tabindex="-1"></a><span class="fu">ci_mean_t_stat</span>(<span class="at">mean_ =</span> <span class="dv">75</span>, <span class="at">sd_ =</span> <span class="dv">10</span>, <span class="at">n =</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">25</span>, <span class="dv">50</span>, <span class="dv">100</span>))</span>
+<span id="cb19-3"><a href="#cb19-3" tabindex="-1"></a><span class="co">#&gt; # A tibble: 4 × 6</span></span>
+<span id="cb19-4"><a href="#cb19-4" tabindex="-1"></a><span class="co">#&gt;   group  mean lwr.ci upr.ci    sd     n</span></span>
+<span id="cb19-5"><a href="#cb19-5" tabindex="-1"></a><span class="co">#&gt;   &lt;fct&gt; &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;</span></span>
+<span id="cb19-6"><a href="#cb19-6" tabindex="-1"></a><span class="co">#&gt; 1 &quot;&quot;       75   67.8   82.2    10    10</span></span>
+<span id="cb19-7"><a href="#cb19-7" tabindex="-1"></a><span class="co">#&gt; 2 &quot;&quot;       75   70.9   79.1    10    25</span></span>
+<span id="cb19-8"><a href="#cb19-8" tabindex="-1"></a><span class="co">#&gt; 3 &quot;&quot;       75   72.2   77.8    10    50</span></span>
+<span id="cb19-9"><a href="#cb19-9" tabindex="-1"></a><span class="co">#&gt; 4 &quot;&quot;       75   73.0   77.0    10   100</span></span></code></pre></div>
+<p>Larger samples yield narrower (more precise) confidence intervals.
+Doubling sample size doesn’t halve interval width: the relationship is
+not linear.</p>
+</div>
+</div>
+</div>
+<div id="bootstrap-confidence-intervals" class="section level1">
+<h1>Bootstrap Confidence Intervals</h1>
+<p>Bootstrapping methods are based on resampling your data with
+replacement to create many “bootstrap samples.” For each sample, the
+statistic of interest is calculated. The distribution of these
+statistics is then used to estimate confidence intervals.</p>
+<p>Bootstrap is useful when:</p>
+<ul>
+<li>Your data isn’t normally distributed</li>
+<li>You want CIs for statistics other than the mean (median,
+correlation, etc.)</li>
+<li>You don’t want to make assumptions about data distribution</li>
+</ul>
+<p>⚠️ <strong>Warning</strong>: Bootstrap needs adequate sample sizes
+(not fewer than 20 per group, preferably 30+ per group).</p>
+<p>The main arguments of <code class="sourceCode r"><span class="fu">ci_boot</span>()</code> are:</p>
+<ul>
+<li><code>data</code>: Your data frame. Usually piped in using <code class="sourceCode r"><span class="sc">%&gt;%</span></code> or <code class="sourceCode r"><span class="sc">|&gt;</span></code>.</li>
+<li><code>x</code>, <code>y</code>: One or two unquoted variable names
+to use (<code>y</code> is optional).
+<ul>
+<li>For single-variable statistics, provide one variable.</li>
+<li>For variable-pair statistics, provide two variables.</li>
+</ul></li>
+<li><code>FUN</code>: The function to compute the statistic (e.g.,
+<code>median</code>, <code>cor</code>, etc.). Use no parentheses after
+the function name (e.g., <code>FUN = median</code>, not
+<code>FUN = median()</code>).</li>
+<li><code>...</code>: Additional arguments to pass to <code>FUN</code>
+(e.g., <code>method = &quot;pearson&quot;</code> for <code class="sourceCode r"><span class="fu">cor</span>()</code>).</li>
+<li><code>R</code>: Number of bootstrap resamples (e.g., 1000):
+<ul>
+<li>Real-life scenarios usually require 1000-10000 resamples.</li>
+<li>3000 is often recommended as a first choice.</li>
+<li>Higher <code>R</code> gives more accurate CIs but takes longer to
+compute.</li>
+<li>Use 5000+ for more accuracy if time allows.</li>
+</ul></li>
+<li><code>bci.method</code>: Bootstrap CI method:
+<ul>
+<li><code>&quot;bca&quot;</code> for Bias-Corrected and Accelerated (recommended
+default)</li>
+<li><code>&quot;perc&quot;</code> for Percentile method</li>
+<li>Other methods as supported by [DescTools::boot.ci()].</li>
+</ul></li>
+</ul>
+<p><strong>Use BCa</strong> method when:</p>
+<ul>
+<li>You have adequate sample size (30+ per group or at least 20 per
+group)</li>
+<li>You want the most accurate intervals</li>
+</ul>
+<p><strong>Use percentile</strong> method when:</p>
+<ul>
+<li>You have small samples</li>
+<li>BCa fails or takes too long</li>
+<li>You want simpler, more robust results</li>
+</ul>
+<p>💡 <strong>Advice</strong>: Bootstrap methods give slightly different
+results on the same data in different runs due to their random nature.
+For reproducibility, set a random seed using <code class="sourceCode r"><span class="fu">set.seed</span>()</code> before
+calling <code class="sourceCode r"><span class="fu">ci_boot</span>()</code>.</p>
+<div id="ci-for-single-variable-statistics" class="section level2">
+<h2>CI for Single-Variable Statistics</h2>
+<p>Single-variable statistics need only one variable to be computed.
+Examples are mean, median, SD, etc.</p>
+<p><strong>Median CI</strong></p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">123</span>) <span class="co"># For reproducible results</span></span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a></span>
+<span id="cb20-3"><a href="#cb20-3" tabindex="-1"></a><span class="co"># Median petal length for all flowers</span></span>
+<span id="cb20-4"><a href="#cb20-4" tabindex="-1"></a>iris <span class="sc">|&gt;</span></span>
+<span id="cb20-5"><a href="#cb20-5" tabindex="-1"></a>  <span class="fu">ci_boot</span>(Petal.Length, <span class="at">FUN =</span> median, <span class="at">R =</span> <span class="dv">1000</span>, <span class="at">bci.method =</span> <span class="st">&quot;bca&quot;</span>)</span>
+<span id="cb20-6"><a href="#cb20-6" tabindex="-1"></a><span class="co">#&gt; # A tibble: 1 × 3</span></span>
+<span id="cb20-7"><a href="#cb20-7" tabindex="-1"></a><span class="co">#&gt;   median lwr.ci upr.ci</span></span>
+<span id="cb20-8"><a href="#cb20-8" tabindex="-1"></a><span class="co">#&gt;    &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;</span></span>
+<span id="cb20-9"><a href="#cb20-9" tabindex="-1"></a><span class="co">#&gt; 1   4.35      4   4.54</span></span></code></pre></div>
+<p><strong>Median CI by Group</strong></p>
+<div class="sourceCode" id="cb21"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">456</span>)</span>
+<span id="cb21-2"><a href="#cb21-2" tabindex="-1"></a></span>
+<span id="cb21-3"><a href="#cb21-3" tabindex="-1"></a><span class="co"># Median by species</span></span>
+<span id="cb21-4"><a href="#cb21-4" tabindex="-1"></a>iris <span class="sc">|&gt;</span></span>
+<span id="cb21-5"><a href="#cb21-5" tabindex="-1"></a>  <span class="fu">group_by</span>(Species) <span class="sc">|&gt;</span></span>
+<span id="cb21-6"><a href="#cb21-6" tabindex="-1"></a>  <span class="fu">ci_boot</span>(Petal.Length, <span class="at">FUN =</span> median, <span class="at">R =</span> <span class="dv">1000</span>, <span class="at">bci.method =</span> <span class="st">&quot;bca&quot;</span>)</span>
+<span id="cb21-7"><a href="#cb21-7" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 × 4</span></span>
+<span id="cb21-8"><a href="#cb21-8" tabindex="-1"></a><span class="co">#&gt;   Species    median lwr.ci upr.ci</span></span>
+<span id="cb21-9"><a href="#cb21-9" tabindex="-1"></a><span class="co">#&gt;   &lt;fct&gt;       &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;</span></span>
+<span id="cb21-10"><a href="#cb21-10" tabindex="-1"></a><span class="co">#&gt; 1 setosa       1.5     1.4    1.5</span></span>
+<span id="cb21-11"><a href="#cb21-11" tabindex="-1"></a><span class="co">#&gt; 2 versicolor   4.35    4.1    4.5</span></span>
+<span id="cb21-12"><a href="#cb21-12" tabindex="-1"></a><span class="co">#&gt; 3 virginica    5.55    5.2    5.6</span></span></code></pre></div>
+<p><strong>Standard Deviation CI</strong></p>
+<p><strong>When to use</strong>: CIs of variability measures (SD, IQR,
+etc.) should be used when you want to know how consistent or variable
+your data is.</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">789</span>)</span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a></span>
+<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a><span class="co"># How variable is petal length?</span></span>
+<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a>iris <span class="sc">|&gt;</span></span>
+<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a>  <span class="fu">ci_boot</span>(Petal.Length, <span class="at">FUN =</span> sd, <span class="at">R =</span> <span class="dv">1000</span>, <span class="at">bci.method =</span> <span class="st">&quot;bca&quot;</span>)</span>
+<span id="cb22-6"><a href="#cb22-6" tabindex="-1"></a><span class="co">#&gt; # A tibble: 1 × 3</span></span>
+<span id="cb22-7"><a href="#cb22-7" tabindex="-1"></a><span class="co">#&gt;      sd lwr.ci upr.ci</span></span>
+<span id="cb22-8"><a href="#cb22-8" tabindex="-1"></a><span class="co">#&gt;   &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;</span></span>
+<span id="cb22-9"><a href="#cb22-9" tabindex="-1"></a><span class="co">#&gt; 1  1.77   1.66   1.88</span></span></code></pre></div>
+</div>
+<div id="cis-for-variable-pair-statistics" class="section level2">
+<h2>CIs for Variable-Pair Statistics</h2>
+<p>Variable-pair statistics need two variables to be computed. Examples
+are correlation coefficients (Pearson, Spearman, Kendall), Cramér’s V,
+Goodman-Kruskal Tau and Lambda, etc.</p>
+<p>Pearson correlation measures the strength of linear relationship
+between two continuous variables:</p>
+<div class="sourceCode" id="cb23"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">101</span>)</span>
+<span id="cb23-2"><a href="#cb23-2" tabindex="-1"></a></span>
+<span id="cb23-3"><a href="#cb23-3" tabindex="-1"></a><span class="co"># Relationship between petal length and width for each species</span></span>
+<span id="cb23-4"><a href="#cb23-4" tabindex="-1"></a>iris <span class="sc">|&gt;</span></span>
+<span id="cb23-5"><a href="#cb23-5" tabindex="-1"></a>  <span class="fu">group_by</span>(Species) <span class="sc">|&gt;</span></span>
+<span id="cb23-6"><a href="#cb23-6" tabindex="-1"></a>  <span class="fu">ci_boot</span>(</span>
+<span id="cb23-7"><a href="#cb23-7" tabindex="-1"></a>    Petal.Length, Petal.Width,</span>
+<span id="cb23-8"><a href="#cb23-8" tabindex="-1"></a>    <span class="at">FUN =</span> cor, <span class="at">method =</span> <span class="st">&quot;pearson&quot;</span>,</span>
+<span id="cb23-9"><a href="#cb23-9" tabindex="-1"></a>    <span class="at">R =</span> <span class="dv">1000</span>, <span class="at">bci.method =</span> <span class="st">&quot;bca&quot;</span></span>
+<span id="cb23-10"><a href="#cb23-10" tabindex="-1"></a>  )</span>
+<span id="cb23-11"><a href="#cb23-11" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 × 4</span></span>
+<span id="cb23-12"><a href="#cb23-12" tabindex="-1"></a><span class="co">#&gt;   Species      cor lwr.ci upr.ci</span></span>
+<span id="cb23-13"><a href="#cb23-13" tabindex="-1"></a><span class="co">#&gt;   &lt;fct&gt;      &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;</span></span>
+<span id="cb23-14"><a href="#cb23-14" tabindex="-1"></a><span class="co">#&gt; 1 setosa     0.332 0.0649  0.517</span></span>
+<span id="cb23-15"><a href="#cb23-15" tabindex="-1"></a><span class="co">#&gt; 2 versicolor 0.787 0.665   0.868</span></span>
+<span id="cb23-16"><a href="#cb23-16" tabindex="-1"></a><span class="co">#&gt; 3 virginica  0.322 0.111   0.514</span></span></code></pre></div>
+<p><strong>Note 1</strong>: <code>method</code> is an argument of
+function <code class="sourceCode r"><span class="fu">cor</span>()</code>.<br />
+<strong>Note 2</strong>: If the CI does not include 0, there is likely a
+real correlation.</p>
+<p>Spearman correlation measures rank (monotonic non-linear)
+relationship between two continuous variables:</p>
+<div class="sourceCode" id="cb24"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb24-1"><a href="#cb24-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">101</span>)</span>
+<span id="cb24-2"><a href="#cb24-2" tabindex="-1"></a></span>
+<span id="cb24-3"><a href="#cb24-3" tabindex="-1"></a><span class="co"># Correlation between petal length and width</span></span>
+<span id="cb24-4"><a href="#cb24-4" tabindex="-1"></a>iris <span class="sc">|&gt;</span></span>
+<span id="cb24-5"><a href="#cb24-5" tabindex="-1"></a>  <span class="fu">group_by</span>(Species) <span class="sc">|&gt;</span></span>
+<span id="cb24-6"><a href="#cb24-6" tabindex="-1"></a>  <span class="fu">ci_boot</span>(</span>
+<span id="cb24-7"><a href="#cb24-7" tabindex="-1"></a>    Petal.Length, Petal.Width,</span>
+<span id="cb24-8"><a href="#cb24-8" tabindex="-1"></a>    <span class="at">FUN =</span> cor, <span class="at">method =</span> <span class="st">&quot;spearman&quot;</span>,</span>
+<span id="cb24-9"><a href="#cb24-9" tabindex="-1"></a>    <span class="at">R =</span> <span class="dv">1000</span>, <span class="at">bci.method =</span> <span class="st">&quot;bca&quot;</span></span>
+<span id="cb24-10"><a href="#cb24-10" tabindex="-1"></a>  )</span>
+<span id="cb24-11"><a href="#cb24-11" tabindex="-1"></a><span class="co">#&gt; # A tibble: 3 × 4</span></span>
+<span id="cb24-12"><a href="#cb24-12" tabindex="-1"></a><span class="co">#&gt;   Species      cor   lwr.ci upr.ci</span></span>
+<span id="cb24-13"><a href="#cb24-13" tabindex="-1"></a><span class="co">#&gt;   &lt;fct&gt;      &lt;dbl&gt;    &lt;dbl&gt;  &lt;dbl&gt;</span></span>
+<span id="cb24-14"><a href="#cb24-14" tabindex="-1"></a><span class="co">#&gt; 1 setosa     0.271 -0.00466  0.510</span></span>
+<span id="cb24-15"><a href="#cb24-15" tabindex="-1"></a><span class="co">#&gt; 2 versicolor 0.787  0.615    0.875</span></span>
+<span id="cb24-16"><a href="#cb24-16" tabindex="-1"></a><span class="co">#&gt; 3 virginica  0.363  0.111    0.591</span></span></code></pre></div>
+<p><strong>Results</strong>: All three species show strong positive
+correlations.</p>
+</div>
+<div id="bootstrap-methods-when-to-use-which" class="section level2">
+<h2>Bootstrap Methods: When to Use Which</h2>
+<p>The package offers several bootstrap methods. They are set using the
+<code>bci.method</code> argument. Different methods can give slightly
+different results. Let’s look at two examples:</p>
+<ul>
+<li><code>bca</code> – <strong>Bias-Corrected and Accelerated</strong>
+(BCa) bootstrap CI (recommended default)</li>
+<li><code>perc</code> – <strong>Percentile</strong> bootstrap CI</li>
+</ul>
+<div class="sourceCode" id="cb25"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">222</span>)</span>
+<span id="cb25-2"><a href="#cb25-2" tabindex="-1"></a></span>
+<span id="cb25-3"><a href="#cb25-3" tabindex="-1"></a><span class="co"># Percentile method (simpler, more robust)</span></span>
+<span id="cb25-4"><a href="#cb25-4" tabindex="-1"></a>iris <span class="sc">|&gt;</span> <span class="fu">ci_boot</span>(Petal.Length, <span class="at">FUN =</span> median, <span class="at">R =</span> <span class="dv">1000</span>, <span class="at">bci.method =</span> <span class="st">&quot;perc&quot;</span>)</span>
+<span id="cb25-5"><a href="#cb25-5" tabindex="-1"></a><span class="co">#&gt; # A tibble: 1 × 3</span></span>
+<span id="cb25-6"><a href="#cb25-6" tabindex="-1"></a><span class="co">#&gt;   median lwr.ci upr.ci</span></span>
+<span id="cb25-7"><a href="#cb25-7" tabindex="-1"></a><span class="co">#&gt;    &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;</span></span>
+<span id="cb25-8"><a href="#cb25-8" tabindex="-1"></a><span class="co">#&gt; 1   4.35      4   4.55</span></span>
+<span id="cb25-9"><a href="#cb25-9" tabindex="-1"></a></span>
+<span id="cb25-10"><a href="#cb25-10" tabindex="-1"></a><span class="co"># BCa method (often more accurate)</span></span>
+<span id="cb25-11"><a href="#cb25-11" tabindex="-1"></a>iris <span class="sc">|&gt;</span> <span class="fu">ci_boot</span>(Petal.Length, <span class="at">FUN =</span> median, <span class="at">R =</span> <span class="dv">1000</span>, <span class="at">bci.method =</span> <span class="st">&quot;bca&quot;</span>)</span>
+<span id="cb25-12"><a href="#cb25-12" tabindex="-1"></a><span class="co">#&gt; # A tibble: 1 × 3</span></span>
+<span id="cb25-13"><a href="#cb25-13" tabindex="-1"></a><span class="co">#&gt;   median lwr.ci upr.ci</span></span>
+<span id="cb25-14"><a href="#cb25-14" tabindex="-1"></a><span class="co">#&gt;    &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt;</span></span>
+<span id="cb25-15"><a href="#cb25-15" tabindex="-1"></a><span class="co">#&gt; 1   4.35      4    4.5</span></span></code></pre></div>
+</div>
+</div>
+<div id="learning-exercises" class="section level1">
+<h1>Learning Exercises</h1>
+<div id="exercise-1-understanding-confidence-levels" class="section level2">
+<h2>Exercise 1: Understanding Confidence Levels</h2>
+<div class="sourceCode" id="cb26"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" tabindex="-1"></a><span class="co"># Same data, different confidence levels</span></span>
+<span id="cb26-2"><a href="#cb26-2" tabindex="-1"></a><span class="fu">ci_mean_t_stat</span>(<span class="at">mean_ =</span> <span class="dv">75</span>, <span class="at">sd_ =</span> <span class="dv">10</span>, <span class="at">n =</span> <span class="dv">25</span>, <span class="at">conf.level =</span> <span class="fl">0.90</span>)</span>
+<span id="cb26-3"><a href="#cb26-3" tabindex="-1"></a><span class="co">#&gt; # A tibble: 1 × 6</span></span>
+<span id="cb26-4"><a href="#cb26-4" tabindex="-1"></a><span class="co">#&gt;   group  mean lwr.ci upr.ci    sd     n</span></span>
+<span id="cb26-5"><a href="#cb26-5" tabindex="-1"></a><span class="co">#&gt;   &lt;fct&gt; &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;</span></span>
+<span id="cb26-6"><a href="#cb26-6" tabindex="-1"></a><span class="co">#&gt; 1 &quot;&quot;       75   71.6   78.4    10    25</span></span>
+<span id="cb26-7"><a href="#cb26-7" tabindex="-1"></a><span class="fu">ci_mean_t_stat</span>(<span class="at">mean_ =</span> <span class="dv">75</span>, <span class="at">sd_ =</span> <span class="dv">10</span>, <span class="at">n =</span> <span class="dv">25</span>, <span class="at">conf.level =</span> <span class="fl">0.95</span>)</span>
+<span id="cb26-8"><a href="#cb26-8" tabindex="-1"></a><span class="co">#&gt; # A tibble: 1 × 6</span></span>
+<span id="cb26-9"><a href="#cb26-9" tabindex="-1"></a><span class="co">#&gt;   group  mean lwr.ci upr.ci    sd     n</span></span>
+<span id="cb26-10"><a href="#cb26-10" tabindex="-1"></a><span class="co">#&gt;   &lt;fct&gt; &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;</span></span>
+<span id="cb26-11"><a href="#cb26-11" tabindex="-1"></a><span class="co">#&gt; 1 &quot;&quot;       75   70.9   79.1    10    25</span></span>
+<span id="cb26-12"><a href="#cb26-12" tabindex="-1"></a><span class="fu">ci_mean_t_stat</span>(<span class="at">mean_ =</span> <span class="dv">75</span>, <span class="at">sd_ =</span> <span class="dv">10</span>, <span class="at">n =</span> <span class="dv">25</span>, <span class="at">conf.level =</span> <span class="fl">0.99</span>)</span>
+<span id="cb26-13"><a href="#cb26-13" tabindex="-1"></a><span class="co">#&gt; # A tibble: 1 × 6</span></span>
+<span id="cb26-14"><a href="#cb26-14" tabindex="-1"></a><span class="co">#&gt;   group  mean lwr.ci upr.ci    sd     n</span></span>
+<span id="cb26-15"><a href="#cb26-15" tabindex="-1"></a><span class="co">#&gt;   &lt;fct&gt; &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;</span></span>
+<span id="cb26-16"><a href="#cb26-16" tabindex="-1"></a><span class="co">#&gt; 1 &quot;&quot;       75   69.4   80.6    10    25</span></span></code></pre></div>
+<p><strong>Questions:</strong></p>
+<ol style="list-style-type: decimal">
+<li>What happens to interval width as confidence level increases?
+Why?</li>
+</ol>
+</div>
+<div id="exercise-2-sample-size-effect" class="section level2">
+<h2>Exercise 2: Sample Size Effect</h2>
+<div class="sourceCode" id="cb27"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" tabindex="-1"></a><span class="co"># Effect of sample size on precision</span></span>
+<span id="cb27-2"><a href="#cb27-2" tabindex="-1"></a><span class="fu">ci_mean_t_stat</span>(<span class="at">mean_ =</span> <span class="dv">85</span>, <span class="at">sd_ =</span> <span class="dv">15</span>, <span class="at">n =</span> <span class="fu">c</span>(<span class="dv">10</span>, <span class="dv">25</span>, <span class="dv">50</span>, <span class="dv">100</span>, <span class="dv">400</span>))</span>
+<span id="cb27-3"><a href="#cb27-3" tabindex="-1"></a><span class="co">#&gt; # A tibble: 5 × 6</span></span>
+<span id="cb27-4"><a href="#cb27-4" tabindex="-1"></a><span class="co">#&gt;   group  mean lwr.ci upr.ci    sd     n</span></span>
+<span id="cb27-5"><a href="#cb27-5" tabindex="-1"></a><span class="co">#&gt;   &lt;fct&gt; &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;</span></span>
+<span id="cb27-6"><a href="#cb27-6" tabindex="-1"></a><span class="co">#&gt; 1 &quot;&quot;       85   74.3   95.7    15    10</span></span>
+<span id="cb27-7"><a href="#cb27-7" tabindex="-1"></a><span class="co">#&gt; 2 &quot;&quot;       85   78.8   91.2    15    25</span></span>
+<span id="cb27-8"><a href="#cb27-8" tabindex="-1"></a><span class="co">#&gt; 3 &quot;&quot;       85   80.7   89.3    15    50</span></span>
+<span id="cb27-9"><a href="#cb27-9" tabindex="-1"></a><span class="co">#&gt; 4 &quot;&quot;       85   82.0   88.0    15   100</span></span>
+<span id="cb27-10"><a href="#cb27-10" tabindex="-1"></a><span class="co">#&gt; 5 &quot;&quot;       85   83.5   86.5    15   400</span></span></code></pre></div>
+<p><strong>Questions</strong>:</p>
+<ol style="list-style-type: decimal">
+<li>Which sample size gives the most precise estimate?</li>
+<li>Is the improvement from n = 25 to n = 50 the same as from n = 50 to
+n = 100?</li>
+</ol>
+</div>
+<div id="exercise-3-overlapping-vs-non-overlapping-intervals" class="section level2">
+<h2>Exercise 3: Overlapping vs Non-overlapping Intervals</h2>
+<div class="sourceCode" id="cb28"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb28-1"><a href="#cb28-1" tabindex="-1"></a><span class="co"># Two treatment methods</span></span>
+<span id="cb28-2"><a href="#cb28-2" tabindex="-1"></a><span class="fu">ci_mean_t_stat</span>(</span>
+<span id="cb28-3"><a href="#cb28-3" tabindex="-1"></a>  <span class="at">mean_ =</span> <span class="fu">c</span>(<span class="dv">78</span>, <span class="dv">82</span>),</span>
+<span id="cb28-4"><a href="#cb28-4" tabindex="-1"></a>  <span class="at">sd_ =</span> <span class="fu">c</span>(<span class="dv">8</span>, <span class="dv">7</span>),</span>
+<span id="cb28-5"><a href="#cb28-5" tabindex="-1"></a>  <span class="at">n =</span> <span class="fu">c</span>(<span class="dv">30</span>, <span class="dv">28</span>),</span>
+<span id="cb28-6"><a href="#cb28-6" tabindex="-1"></a>  <span class="at">group =</span> <span class="fu">c</span>(<span class="st">&quot;Treatment A&quot;</span>, <span class="st">&quot;Treatment B&quot;</span>)</span>
+<span id="cb28-7"><a href="#cb28-7" tabindex="-1"></a>)</span>
+<span id="cb28-8"><a href="#cb28-8" tabindex="-1"></a><span class="co">#&gt; # A tibble: 2 × 6</span></span>
+<span id="cb28-9"><a href="#cb28-9" tabindex="-1"></a><span class="co">#&gt;   group        mean lwr.ci upr.ci    sd     n</span></span>
+<span id="cb28-10"><a href="#cb28-10" tabindex="-1"></a><span class="co">#&gt;   &lt;fct&gt;       &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt; &lt;int&gt;</span></span>
+<span id="cb28-11"><a href="#cb28-11" tabindex="-1"></a><span class="co">#&gt; 1 Treatment A    78   75.0   81.0     8    30</span></span>
+<span id="cb28-12"><a href="#cb28-12" tabindex="-1"></a><span class="co">#&gt; 2 Treatment B    82   79.3   84.7     7    28</span></span></code></pre></div>
+<p><strong>Questions:</strong></p>
+<ol style="list-style-type: decimal">
+<li>Do the confidence intervals overlap? What might this suggest about
+the difference between treatments?</li>
+</ol>
+</div>
+<div id="exercise-4-number-of-bootstrap-resamples" class="section level2">
+<h2>Exercise 4: Number of Bootstrap Resamples</h2>
+<p>In this exercise, we investigate how the number of bootstrap
+resamples (<code>R</code>) affects both computation time and the
+precision of confidence intervals. We’ll run the same bootstrap analysis
+multiple times with different values of <code>R</code> (500, 1000, 3000,
+5000, and 9999) to observe patterns in:</p>
+<ul>
+<li><strong>Computation time</strong>: How long does it take to
+calculate CIs?</li>
+<li><strong>CI width</strong>: How precise are the estimates?</li>
+<li><strong>Stability</strong>: How much do results vary between runs
+with the same <code>R</code>?</li>
+</ul>
+<p>To avoid repetitive code, we create a helper function <code class="sourceCode r"><span class="fu">simulate_ci</span>()</code>
+that:</p>
+<ol style="list-style-type: decimal">
+<li>Runs <code class="sourceCode r"><span class="fu">ci_boot</span>()</code> with a
+specified number of resamples (<code>R</code>)</li>
+<li>Measures the elapsed computation time using <code class="sourceCode r"><span class="fu">system.time</span>()</code></li>
+<li>Returns results with additional information (CI width,
+<code>R</code> value, computation time)</li>
+</ol>
+<div class="sourceCode" id="cb29"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" tabindex="-1"></a><span class="co"># Function to run bootstrap CI and measure computation time</span></span>
+<span id="cb29-2"><a href="#cb29-2" tabindex="-1"></a>simulate_ci <span class="ot">&lt;-</span> <span class="cf">function</span>(R) {</span>
+<span id="cb29-3"><a href="#cb29-3" tabindex="-1"></a>  <span class="co"># system.time() tracks how long the code takes to run</span></span>
+<span id="cb29-4"><a href="#cb29-4" tabindex="-1"></a>  time_s <span class="ot">&lt;-</span> <span class="fu">system.time</span>(</span>
+<span id="cb29-5"><a href="#cb29-5" tabindex="-1"></a>    result <span class="ot">&lt;-</span> iris <span class="sc">|&gt;</span> <span class="fu">ci_boot</span>(Petal.Length, <span class="at">FUN =</span> mean, <span class="at">R =</span> R, <span class="at">bci.method =</span> <span class="st">&quot;bca&quot;</span>)</span>
+<span id="cb29-6"><a href="#cb29-6" tabindex="-1"></a>  )</span>
+<span id="cb29-7"><a href="#cb29-7" tabindex="-1"></a></span>
+<span id="cb29-8"><a href="#cb29-8" tabindex="-1"></a>  <span class="co"># Add useful metrics to the results:</span></span>
+<span id="cb29-9"><a href="#cb29-9" tabindex="-1"></a>  <span class="co"># - diff: CI width (difference between upper and lower bounds)</span></span>
+<span id="cb29-10"><a href="#cb29-10" tabindex="-1"></a>  <span class="co"># - R: number of resamples used</span></span>
+<span id="cb29-11"><a href="#cb29-11" tabindex="-1"></a>  <span class="co"># - time_s: elapsed computation time in seconds</span></span>
+<span id="cb29-12"><a href="#cb29-12" tabindex="-1"></a>  result <span class="ot">&lt;-</span> result <span class="sc">|&gt;</span></span>
+<span id="cb29-13"><a href="#cb29-13" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
+<span id="cb29-14"><a href="#cb29-14" tabindex="-1"></a>      <span class="at">diff =</span> (upr.ci <span class="sc">-</span> lwr.ci) <span class="sc">|&gt;</span> <span class="fu">round</span>(<span class="at">digits =</span> <span class="dv">3</span>),</span>
+<span id="cb29-15"><a href="#cb29-15" tabindex="-1"></a>      <span class="at">upr.ci =</span> upr.ci <span class="sc">|&gt;</span> <span class="fu">round</span>(<span class="at">digits =</span> <span class="dv">3</span>),</span>
+<span id="cb29-16"><a href="#cb29-16" tabindex="-1"></a>      <span class="at">lwr.ci =</span> lwr.ci <span class="sc">|&gt;</span> <span class="fu">round</span>(<span class="at">digits =</span> <span class="dv">3</span>),</span>
+<span id="cb29-17"><a href="#cb29-17" tabindex="-1"></a>      <span class="at">time_s =</span> time_s[<span class="dv">3</span>], <span class="co"># [3] extracts elapsed time (wall-clock time),</span></span>
+<span id="cb29-18"><a href="#cb29-18" tabindex="-1"></a>      <span class="at">R =</span> R,</span>
+<span id="cb29-19"><a href="#cb29-19" tabindex="-1"></a>    )</span>
+<span id="cb29-20"><a href="#cb29-20" tabindex="-1"></a></span>
+<span id="cb29-21"><a href="#cb29-21" tabindex="-1"></a>  <span class="fu">return</span>(result)</span>
+<span id="cb29-22"><a href="#cb29-22" tabindex="-1"></a>}</span></code></pre></div>
+<p>Now we run the simulation multiple times (5 replications) for each
+value of <code>R</code> to see how results vary:</p>
+<div class="sourceCode" id="cb30"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" tabindex="-1"></a><span class="co"># Run simulation with different numbers of bootstrap resamples</span></span>
+<span id="cb30-2"><a href="#cb30-2" tabindex="-1"></a><span class="co"># Each R value is tested 5 times to assess variability</span></span>
+<span id="cb30-3"><a href="#cb30-3" tabindex="-1"></a></span>
+<span id="cb30-4"><a href="#cb30-4" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">307</span>)</span>
+<span id="cb30-5"><a href="#cb30-5" tabindex="-1"></a>results <span class="ot">&lt;-</span> <span class="fu">bind_rows</span>(</span>
+<span id="cb30-6"><a href="#cb30-6" tabindex="-1"></a>  <span class="co"># 500 resamples</span></span>
+<span id="cb30-7"><a href="#cb30-7" tabindex="-1"></a>  <span class="fu">simulate_ci</span>(<span class="at">R =</span> <span class="dv">500</span>),</span>
+<span id="cb30-8"><a href="#cb30-8" tabindex="-1"></a>  <span class="fu">simulate_ci</span>(<span class="at">R =</span> <span class="dv">500</span>),</span>
+<span id="cb30-9"><a href="#cb30-9" tabindex="-1"></a>  <span class="fu">simulate_ci</span>(<span class="at">R =</span> <span class="dv">500</span>),</span>
+<span id="cb30-10"><a href="#cb30-10" tabindex="-1"></a>  <span class="fu">simulate_ci</span>(<span class="at">R =</span> <span class="dv">500</span>),</span>
+<span id="cb30-11"><a href="#cb30-11" tabindex="-1"></a>  <span class="fu">simulate_ci</span>(<span class="at">R =</span> <span class="dv">500</span>),</span>
+<span id="cb30-12"><a href="#cb30-12" tabindex="-1"></a>  <span class="co"># 1000 resamples</span></span>
+<span id="cb30-13"><a href="#cb30-13" tabindex="-1"></a>  <span class="fu">simulate_ci</span>(<span class="at">R =</span> <span class="dv">1000</span>),</span>
+<span id="cb30-14"><a href="#cb30-14" tabindex="-1"></a>  <span class="fu">simulate_ci</span>(<span class="at">R =</span> <span class="dv">1000</span>),</span>
+<span id="cb30-15"><a href="#cb30-15" tabindex="-1"></a>  <span class="fu">simulate_ci</span>(<span class="at">R =</span> <span class="dv">1000</span>),</span>
+<span id="cb30-16"><a href="#cb30-16" tabindex="-1"></a>  <span class="fu">simulate_ci</span>(<span class="at">R =</span> <span class="dv">1000</span>),</span>
+<span id="cb30-17"><a href="#cb30-17" tabindex="-1"></a>  <span class="fu">simulate_ci</span>(<span class="at">R =</span> <span class="dv">1000</span>),</span>
+<span id="cb30-18"><a href="#cb30-18" tabindex="-1"></a>  <span class="co"># 3000 resamples</span></span>
+<span id="cb30-19"><a href="#cb30-19" tabindex="-1"></a>  <span class="fu">simulate_ci</span>(<span class="at">R =</span> <span class="dv">3000</span>),</span>
+<span id="cb30-20"><a href="#cb30-20" tabindex="-1"></a>  <span class="fu">simulate_ci</span>(<span class="at">R =</span> <span class="dv">3000</span>),</span>
+<span id="cb30-21"><a href="#cb30-21" tabindex="-1"></a>  <span class="fu">simulate_ci</span>(<span class="at">R =</span> <span class="dv">3000</span>),</span>
+<span id="cb30-22"><a href="#cb30-22" tabindex="-1"></a>  <span class="fu">simulate_ci</span>(<span class="at">R =</span> <span class="dv">3000</span>),</span>
+<span id="cb30-23"><a href="#cb30-23" tabindex="-1"></a>  <span class="fu">simulate_ci</span>(<span class="at">R =</span> <span class="dv">3000</span>),</span>
+<span id="cb30-24"><a href="#cb30-24" tabindex="-1"></a>  <span class="co"># 5000 resamples</span></span>
+<span id="cb30-25"><a href="#cb30-25" tabindex="-1"></a>  <span class="fu">simulate_ci</span>(<span class="at">R =</span> <span class="dv">5000</span>),</span>
+<span id="cb30-26"><a href="#cb30-26" tabindex="-1"></a>  <span class="fu">simulate_ci</span>(<span class="at">R =</span> <span class="dv">5000</span>),</span>
+<span id="cb30-27"><a href="#cb30-27" tabindex="-1"></a>  <span class="fu">simulate_ci</span>(<span class="at">R =</span> <span class="dv">5000</span>),</span>
+<span id="cb30-28"><a href="#cb30-28" tabindex="-1"></a>  <span class="fu">simulate_ci</span>(<span class="at">R =</span> <span class="dv">5000</span>),</span>
+<span id="cb30-29"><a href="#cb30-29" tabindex="-1"></a>  <span class="fu">simulate_ci</span>(<span class="at">R =</span> <span class="dv">5000</span>),</span>
+<span id="cb30-30"><a href="#cb30-30" tabindex="-1"></a>  <span class="co"># 9999 resamples</span></span>
+<span id="cb30-31"><a href="#cb30-31" tabindex="-1"></a>  <span class="fu">simulate_ci</span>(<span class="at">R =</span> <span class="dv">9999</span>),</span>
+<span id="cb30-32"><a href="#cb30-32" tabindex="-1"></a>  <span class="fu">simulate_ci</span>(<span class="at">R =</span> <span class="dv">9999</span>),</span>
+<span id="cb30-33"><a href="#cb30-33" tabindex="-1"></a>  <span class="fu">simulate_ci</span>(<span class="at">R =</span> <span class="dv">9999</span>),</span>
+<span id="cb30-34"><a href="#cb30-34" tabindex="-1"></a>  <span class="fu">simulate_ci</span>(<span class="at">R =</span> <span class="dv">9999</span>),</span>
+<span id="cb30-35"><a href="#cb30-35" tabindex="-1"></a>  <span class="fu">simulate_ci</span>(<span class="at">R =</span> <span class="dv">9999</span>),</span>
+<span id="cb30-36"><a href="#cb30-36" tabindex="-1"></a>)</span>
+<span id="cb30-37"><a href="#cb30-37" tabindex="-1"></a></span>
+<span id="cb30-38"><a href="#cb30-38" tabindex="-1"></a><span class="fu">print</span>(results, <span class="at">n =</span> <span class="cn">Inf</span>)</span>
+<span id="cb30-39"><a href="#cb30-39" tabindex="-1"></a><span class="co">#&gt; # A tibble: 25 × 6</span></span>
+<span id="cb30-40"><a href="#cb30-40" tabindex="-1"></a><span class="co">#&gt;     mean lwr.ci upr.ci  diff time_s     R</span></span>
+<span id="cb30-41"><a href="#cb30-41" tabindex="-1"></a><span class="co">#&gt;    &lt;dbl&gt;  &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt;  &lt;dbl&gt; &lt;dbl&gt;</span></span>
+<span id="cb30-42"><a href="#cb30-42" tabindex="-1"></a><span class="co">#&gt;  1  3.76   3.49   4.01 0.525 0.0500   500</span></span>
+<span id="cb30-43"><a href="#cb30-43" tabindex="-1"></a><span class="co">#&gt;  2  3.76   3.49   4.06 0.573 0.100    500</span></span>
+<span id="cb30-44"><a href="#cb30-44" tabindex="-1"></a><span class="co">#&gt;  3  3.76   3.49   4.02 0.526 0.120    500</span></span>
+<span id="cb30-45"><a href="#cb30-45" tabindex="-1"></a><span class="co">#&gt;  4  3.76   3.46   4.00 0.54  0.0800   500</span></span>
+<span id="cb30-46"><a href="#cb30-46" tabindex="-1"></a><span class="co">#&gt;  5  3.76   3.42   4.03 0.612 0.100    500</span></span>
+<span id="cb30-47"><a href="#cb30-47" tabindex="-1"></a><span class="co">#&gt;  6  3.76   3.45   4.01 0.562 0.150   1000</span></span>
+<span id="cb30-48"><a href="#cb30-48" tabindex="-1"></a><span class="co">#&gt;  7  3.76   3.47   4.06 0.589 0.140   1000</span></span>
+<span id="cb30-49"><a href="#cb30-49" tabindex="-1"></a><span class="co">#&gt;  8  3.76   3.45   4.03 0.583 0.0900  1000</span></span>
+<span id="cb30-50"><a href="#cb30-50" tabindex="-1"></a><span class="co">#&gt;  9  3.76   3.47   4.03 0.559 0.120   1000</span></span>
+<span id="cb30-51"><a href="#cb30-51" tabindex="-1"></a><span class="co">#&gt; 10  3.76   3.45   4.04 0.587 0.0900  1000</span></span>
+<span id="cb30-52"><a href="#cb30-52" tabindex="-1"></a><span class="co">#&gt; 11  3.76   3.48   4.04 0.562 0.260   3000</span></span>
+<span id="cb30-53"><a href="#cb30-53" tabindex="-1"></a><span class="co">#&gt; 12  3.76   3.49   4.04 0.552 0.310   3000</span></span>
+<span id="cb30-54"><a href="#cb30-54" tabindex="-1"></a><span class="co">#&gt; 13  3.76   3.48   4.05 0.567 0.240   3000</span></span>
+<span id="cb30-55"><a href="#cb30-55" tabindex="-1"></a><span class="co">#&gt; 14  3.76   3.47   4.04 0.571 0.230   3000</span></span>
+<span id="cb30-56"><a href="#cb30-56" tabindex="-1"></a><span class="co">#&gt; 15  3.76   3.47   4.05 0.574 0.240   3000</span></span>
+<span id="cb30-57"><a href="#cb30-57" tabindex="-1"></a><span class="co">#&gt; 16  3.76   3.46   4.04 0.575 0.420   5000</span></span>
+<span id="cb30-58"><a href="#cb30-58" tabindex="-1"></a><span class="co">#&gt; 17  3.76   3.48   4.04 0.558 0.390   5000</span></span>
+<span id="cb30-59"><a href="#cb30-59" tabindex="-1"></a><span class="co">#&gt; 18  3.76   3.46   4.03 0.561 0.550   5000</span></span>
+<span id="cb30-60"><a href="#cb30-60" tabindex="-1"></a><span class="co">#&gt; 19  3.76   3.47   4.04 0.569 0.390   5000</span></span>
+<span id="cb30-61"><a href="#cb30-61" tabindex="-1"></a><span class="co">#&gt; 20  3.76   3.47   4.04 0.572 0.41    5000</span></span>
+<span id="cb30-62"><a href="#cb30-62" tabindex="-1"></a><span class="co">#&gt; 21  3.76   3.47   4.03 0.563 0.98    9999</span></span>
+<span id="cb30-63"><a href="#cb30-63" tabindex="-1"></a><span class="co">#&gt; 22  3.76   3.47   4.04 0.572 0.860   9999</span></span>
+<span id="cb30-64"><a href="#cb30-64" tabindex="-1"></a><span class="co">#&gt; 23  3.76   3.48   4.04 0.558 0.860   9999</span></span>
+<span id="cb30-65"><a href="#cb30-65" tabindex="-1"></a><span class="co">#&gt; 24  3.76   3.48   4.03 0.558 0.860   9999</span></span>
+<span id="cb30-66"><a href="#cb30-66" tabindex="-1"></a><span class="co">#&gt; 25  3.76   3.48   4.04 0.554 0.870   9999</span></span></code></pre></div>
+<div class="sourceCode" id="cb31"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" tabindex="-1"></a><span class="co"># Summary by number of replications (R)</span></span>
+<span id="cb31-2"><a href="#cb31-2" tabindex="-1"></a>summary_of_results <span class="ot">&lt;-</span></span>
+<span id="cb31-3"><a href="#cb31-3" tabindex="-1"></a>  results <span class="sc">|&gt;</span></span>
+<span id="cb31-4"><a href="#cb31-4" tabindex="-1"></a>  <span class="fu">group_by</span>(R) <span class="sc">|&gt;</span></span>
+<span id="cb31-5"><a href="#cb31-5" tabindex="-1"></a>  <span class="fu">summarize</span>(</span>
+<span id="cb31-6"><a href="#cb31-6" tabindex="-1"></a>    <span class="at">diff_mean =</span>   <span class="fu">mean</span>(diff) <span class="sc">|&gt;</span> <span class="fu">round</span>(<span class="at">digits =</span> <span class="dv">3</span>),</span>
+<span id="cb31-7"><a href="#cb31-7" tabindex="-1"></a>    <span class="at">diff_sd   =</span>     <span class="fu">sd</span>(diff) <span class="sc">|&gt;</span> <span class="fu">round</span>(<span class="at">digits =</span> <span class="dv">3</span>),</span>
+<span id="cb31-8"><a href="#cb31-8" tabindex="-1"></a>    <span class="at">time_mean =</span> <span class="fu">mean</span>(time_s) <span class="sc">|&gt;</span> <span class="fu">round</span>(<span class="at">digits =</span> <span class="dv">2</span>),</span>
+<span id="cb31-9"><a href="#cb31-9" tabindex="-1"></a>    <span class="at">time_sd   =</span>   <span class="fu">sd</span>(time_s) <span class="sc">|&gt;</span> <span class="fu">round</span>(<span class="at">digits =</span> <span class="dv">2</span>)</span>
+<span id="cb31-10"><a href="#cb31-10" tabindex="-1"></a>  )</span>
+<span id="cb31-11"><a href="#cb31-11" tabindex="-1"></a></span>
+<span id="cb31-12"><a href="#cb31-12" tabindex="-1"></a>summary_of_results</span>
+<span id="cb31-13"><a href="#cb31-13" tabindex="-1"></a><span class="co">#&gt; # A tibble: 5 × 5</span></span>
+<span id="cb31-14"><a href="#cb31-14" tabindex="-1"></a><span class="co">#&gt;       R diff_mean diff_sd time_mean time_sd</span></span>
+<span id="cb31-15"><a href="#cb31-15" tabindex="-1"></a><span class="co">#&gt;   &lt;dbl&gt;     &lt;dbl&gt;   &lt;dbl&gt;     &lt;dbl&gt;   &lt;dbl&gt;</span></span>
+<span id="cb31-16"><a href="#cb31-16" tabindex="-1"></a><span class="co">#&gt; 1   500     0.555   0.037      0.09    0.03</span></span>
+<span id="cb31-17"><a href="#cb31-17" tabindex="-1"></a><span class="co">#&gt; 2  1000     0.576   0.014      0.12    0.03</span></span>
+<span id="cb31-18"><a href="#cb31-18" tabindex="-1"></a><span class="co">#&gt; 3  3000     0.565   0.009      0.26    0.03</span></span>
+<span id="cb31-19"><a href="#cb31-19" tabindex="-1"></a><span class="co">#&gt; 4  5000     0.567   0.007      0.43    0.07</span></span>
+<span id="cb31-20"><a href="#cb31-20" tabindex="-1"></a><span class="co">#&gt; 5  9999     0.561   0.007      0.89    0.05</span></span></code></pre></div>
+<p><strong>Questions:</strong></p>
+<ol style="list-style-type: decimal">
+<li>How does increasing <code>R</code> affect computation time?</li>
+<li>How does increasing <code>R</code> affect the (a) width and (b)
+stability of the confidence intervals?</li>
+</ol>
+</div>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
